@@ -26,6 +26,44 @@
 - [8. Securing Front/Back End](#8-securing-frontback-end)
   - [8.1 Top 20 Developer Mistakes](#81-top-20-developer-mistakes)
   - [8.2 OWASP Top 10](#82-owasp-top-10)
+- [9. Repeating Requests](#9-repeating-requests)
+  - [9.1 Proxy History](#91-proxy-history)
+  - [9.2 Repeating Requests in Burp and ZAP](#92-repeating-requests-in-burp-and-zap)
+- [10. Encoding/Decoding](#10-encodingdecoding)
+  - [10.1 URL Encoding](#101-url-encoding)
+  - [10.2 Decoding](#102-decoding)
+  - [10.3 Encoding](#103-encoding)
+- [11. Burp Intruder](#11-burp-intruder)
+  - [11.1 Target](#111-target)
+  - [11.2 Positions](#112-positions)
+  - [11.3 Payloads](#113-payloads)
+  - [11.4 Settings](#114-settings)
+  - [11.5 Attack](#115-attack)
+- [12. ZAP Fuzzer](#12-zap-fuzzer)
+  - [12.1 Fuzz](#121-fuzz)
+  - [12.2 Payloads](#122-payloads)
+  - [12.3 Processors](#123-processors)
+  - [12.4 Options](#124-options)
+  - [12.5 Start](#125-start)
+- [13. Burp Scanner](#13-burp-scanner)
+  - [13.1 Target Scope](#131-target-scope)
+  - [13.2 Crawler](#132-crawler)
+  - [13.3 Passive Scanner](#133-passive-scanner)
+  - [13.4 Active Scanner](#134-active-scanner)
+  - [13.5 Reporting](#135-reporting)
+- [14. ZAP Scanner](#14-zap-scanner)
+  - [14.1 Spider](#141-spider)
+  - [14.2 Passive Scanner](#142-passive-scanner)
+  - [14.3 Active Scanner](#143-active-scanner)
+  - [14.4 Reporting](#144-reporting)
+- [15. Web Reconnaissance](#15-web-reconnaissance)
+  - [15.1 Types of Reconnaissance](#151-types-of-reconnaissance)
+  - [15.2 Active Reconnaissance](#152-active-reconnaissance)
+  - [15.3 Passive Reconnaissance](#153-passive-reconnaissance)
+- [16. WHOIS](#16-whois)
+  - [16.1 History of WHOIS](#161-history-of-whois)
+  - [16.2 Why WHOIS Matters for Web Recon](#162-why-whois-matters-for-web-recon)
+  - [16.3 Scenarios](#163-scenarios)
  
 ---
  
@@ -33,18 +71,16 @@
  
 Web applications are interactive applications that run on web browsers. They usually adopt a **client-server architecture** to run and handle interactions. They typically have:
  
-- **Front end components** — the website interface, or "what the user sees", running on the client-side (browser).
-- **Back end components** — the web application source code, running on the server-side (back end server/databases).
+- **Front end components**: the website interface, or "what the user sees", running on the client-side (browser).
+- **Back end components**: the web application source code, running on the server-side (back end server/databases).
  
 This allows organizations to host powerful applications with near-complete real-time control over their design and functionality while being accessible worldwide. Typical examples include online email services like Gmail, online retailers like Amazon, and online word processors like Google Docs.
  
-Web applications are not exclusive to giant providers like Google or Microsoft — they can be developed by any web developer and hosted on any common hosting service. This is why today there are millions of web applications on the internet, with billions of users interacting with them every day.
+Web applications are not exclusive to giant providers like Google or Microsoft. They can be developed by any web developer and hosted on any common hosting service. This is why today there are millions of web applications on the internet, with billions of users interacting with them every day.
  
 ### 1.1 Web Applications vs. Websites
  
 In the past, we interacted with websites that were **static** and could not be changed in real time. Traditional websites were statically created to present specific information, which would not change with user interaction. To change the content, developers had to edit the corresponding page manually. These static pages contain no functions and therefore produce no real-time changes. This type of website is known as **Web 1.0**.
- 
-![Web 1.0 vs Web 2.0](images/Pasted%20image%2020261127013626.png)
  
 Most websites today run web applications, or **Web 2.0**, presenting dynamic content based on user interaction. Web applications are fully functional and can perform various functionalities for the end user, while websites lack this. Other key differences include:
  
@@ -87,8 +123,8 @@ Web applications often adopt the client-server model. A server hosts the web app
  
 In this model, there are two types of components:
  
-- **Front end** — usually interpreted and executed on the client-side (browser).
-- **Back end** — usually compiled, interpreted, and executed by the hosting server.
+- **Front end**: usually interpreted and executed on the client-side (browser).
+- **Back end**: usually compiled, interpreted, and executed by the hosting server.
  
 When a client visits the web application's URL (e.g., `https://www.acme.local`), the server serves the main web application interface (`UI`). When the user clicks a button or requests a specific function, the browser sends an **HTTP request** to the server, which interprets it and performs the necessary task(s) (logging the user in, adding an item to the shopping cart, browsing to another page, etc.). Once the server has the required data, it sends the result back to the client's browser, which displays it in a human-readable way.
  
@@ -99,18 +135,14 @@ Even though most web applications use a client-server front/back end architectur
  
 #### One Server
  
-The entire web application — or even several web applications — and all their components, including the database, are hosted on a **single server**. This design is straightforward and easy to implement, but it is also the **riskiest**.
+The entire web application (or even several web applications) and all their components, including the database, are hosted on a **single server**. This design is straightforward and easy to implement, but it is also the **riskiest**.
  
-![One Server model](images/Pasted%20image%2020261127014919.png)
- 
-- If any web application hosted on the server is compromised, **all** web applications' data is compromised — an "*all eggs in one basket*" approach.
+- If any web application hosted on the server is compromised, **all** web applications' data is compromised: an "*all eggs in one basket*" approach.
 - If the webserver goes down for any reason, all hosted web applications become inaccessible until the issue is resolved.
  
 #### Many Servers - One Database
  
 The database is separated onto its own **database server**, and the web applications' hosting servers access it to store and retrieve data. It can be many-servers-to-one-database or one-server-to-one-database, as long as the database is on its own server.
- 
-![Many Servers - One Database model](images/Pasted%20image%2020261127014954.png)
  
 This model allows several web applications to access the same data without syncing it between them. The web applications can be replicas of one main application (primary/backup) or separate applications that share common data.
  
@@ -125,8 +157,6 @@ The main security advantage is **segmentation**: each main component is hosted s
 #### Many Servers - Many Databases
  
 Builds on the previous model, but within the database server, **each web application's data is hosted in a separate database**. Each web application can only access its private data and the common data shared across applications. Each database can also be hosted on its own database server.
- 
-![Many Servers - Many Databases model](images/Pasted%20image%2020261127015051.png)
  
 This design is widely used for **redundancy**: if any webserver or database goes offline, a backup takes its place to reduce downtime. Although it is harder to implement and may require tools like [load balancers](https://en.wikipedia.org/wiki/Load_balancing_(computing)), it is one of the best choices for security due to proper access control and asset segmentation.
  
@@ -156,12 +186,6 @@ The components of a web application are divided into three layers, known as the 
 | **Application Layer** | Ensures that all client requests (web requests) are correctly processed. Various criteria are checked, such as authorization, privileges, and data passed on to the client. |
 | **Data Layer** | Works closely with the application layer to determine exactly where the required data is stored and how it can be accessed. |
  
-An example of a web application architecture:
- 
-![Web application architecture example](images/Pasted%20image%2020261127015318.png)
- 
-*Source: [Microsoft Docs](https://docs.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)*
- 
 Some web servers can also run operating system calls and programs, like [IIS ISAPI](https://learn.microsoft.com/en-us/previous-versions/iis/6.0-sdk/ms525172(v=vs.90)) or [PHP-CGI](https://www.php.net/manual/en/install.unix.commandline.php).
  
 ### 2.4 Microservices
@@ -174,7 +198,7 @@ Microservices are **independent components** of the web application, in most cas
 - Ratings
 - Reviews
  
-These components communicate with the client and with each other. Communication between microservices is **stateless** — request and response are independent — because data is **stored separately** from the respective microservices. Microservices are considered a [Service-Oriented Architecture (SOA)](https://en.wikipedia.org/wiki/Service-oriented_architecture): a collection of automated functions focused on a single business goal. Nevertheless, these microservices depend on each other.
+These components communicate with the client and with each other. Communication between microservices is **stateless** (request and response are independent) because data is **stored separately** from the respective microservices. Microservices are considered a [Service-Oriented Architecture (SOA)](https://en.wikipedia.org/wiki/Service-oriented_architecture): a collection of automated functions focused on a single business goal. Nevertheless, these microservices depend on each other.
  
 Microservices can be written in **different programming languages** and still interact. They enable easier scaling and faster development, which encourages innovation and speeds up market delivery of new features. Benefits include:
  
@@ -215,15 +239,13 @@ The terms [front end and back end](https://en.wikipedia.org/wiki/Front_end_and_b
  
 The front end contains the components the user interacts with directly through the web browser (client-side). These components make up the source code of the web page and usually include `HTML`, `CSS`, and `JavaScript`, which are interpreted in real time by the browser.
  
-![Front end components](images/Pasted%20image%2020261127020001.png)
- 
 It includes everything the user sees and interacts with:
  
-- [HTML](https://www.w3schools.com/html/html_intro.asp) — the page's main elements, such as the title and text.
-- [CSS](https://www.w3schools.com/css/css_intro.asp) — the design and animation of all elements.
-- [JavaScript](https://www.w3schools.com/js/js_intro.asp) — the function each part of the page performs.
+- [HTML](https://www.w3schools.com/html/html_intro.asp): the page's main elements, such as the title and text.
+- [CSS](https://www.w3schools.com/css/css_intro.asp): the design and animation of all elements.
+- [JavaScript](https://www.w3schools.com/js/js_intro.asp): the function each part of the page performs.
  
-Modern front end components should adapt to any screen size and work in any browser on any device, in contrast to back end components, which are usually written for a specific platform or OS. A poorly optimized front end can make the entire application slow and unresponsive — users may blame the server or their internet connection when the issue lies entirely in the browser. This is why the front end must be optimized for most platforms, devices (including mobile!), and screen sizes.
+Modern front end components should adapt to any screen size and work in any browser on any device, in contrast to back end components, which are usually written for a specific platform or OS. A poorly optimized front end can make the entire application slow and unresponsive; users may blame the server or their internet connection when the issue lies entirely in the browser. This is why the front end must be optimized for most platforms, devices (including mobile!), and screen sizes.
  
 Other front end development tasks include:
  
@@ -246,7 +268,7 @@ Other front end development tasks include:
  
 ### 3.2 Back End
  
-The back end drives all of the core functionality of the web application, executed on the back end server. It is the part we may never see or directly interact with — but without a back end, a website is just a collection of static pages.
+The back end drives all of the core functionality of the web application, executed on the back end server. It is the part we may never see or directly interact with, but without a back end, a website is just a collection of static pages.
  
 There are four main back end components:
  
@@ -257,9 +279,7 @@ There are four main back end components:
 | **Databases** | Store and retrieve the web application data. Relational: `MySQL`, `MSSQL`, `Oracle`, `PostgreSQL`. Non-relational: `NoSQL`, `MongoDB`. |
 | **Development Frameworks** | Used to develop the core web application. Examples: `Laravel` (PHP), `ASP.NET` (C#), `Spring` (Java), `Django` (Python), `Express` (Node.js JavaScript). |
  
-![Back-end server running Linux and Windows, connected to a web server (Apache, NGINX, IIS), web application (PHP, C#, Java), and database (MySQL, MS SQL, Oracle)](https://cdn.services-k8s.prod.aws.htb.systems/content/modules/75/backend-server.jpg)
- 
-Each back end component can also be hosted on its own isolated server, or in isolated containers using services such as [Docker](https://www.docker.com). For example, the database can run in one container and the main web application in another, isolating each from vulnerabilities affecting the other. Separating each component into a dedicated server is also possible, though more resource-intensive and time-consuming to maintain — it depends on the business case and the application's design.
+Each back end component can also be hosted on its own isolated server, or in isolated containers using services such as [Docker](https://www.docker.com). For example, the database can run in one container and the main web application in another, isolating each from vulnerabilities affecting the other. Separating each component into a dedicated server is also possible, though more resource-intensive and time-consuming to maintain; it depends on the business case and the application's design.
  
 Main jobs performed by back end components:
  
@@ -292,10 +312,6 @@ The first and most dominant front end component is [HTML (HyperText Markup Langu
 </html>
 ```
  
-This would display the following:
- 
-![Browser window with page title 'Page Title', heading 'A Heading', and paragraph 'A Paragraph'](https://cdn.services-k8s.prod.aws.htb.systems/content/modules/75/web_apps_html_2.jpg)
- 
 #### HTML Structure
  
 HTML elements are displayed in a **tree** form, similar to `XML` and other languages:
@@ -310,7 +326,7 @@ document
       --- p
 ```
  
-Each element can contain other elements, while the main `html` tag contains all other elements on the page, under `document` — distinguishing HTML from documents written in other languages, such as XML.
+Each element can contain other elements, while the main `html` tag contains all other elements on the page, under `document`, distinguishing HTML from documents written in other languages, such as XML.
  
 Each HTML element is opened and closed with a tag that specifies its type (e.g., `<p>` for paragraphs), with the content placed between the tags. Tags may also hold the element's `id` or `class` (e.g., `<p id='para1'>` or `<p class='red-paragraphs'>`), which CSS needs to format the element properly. The tags and the content together make up the entire element.
  
@@ -355,9 +371,9 @@ Each of these elements is part of the [DOM (Document Object Model)](https://en.w
  
 The DOM standard is separated into three parts:
  
-- **Core DOM** — the standard model for all document types
-- **XML DOM** — the standard model for XML documents
-- **HTML DOM** — the standard model for HTML documents
+- **Core DOM**: the standard model for all document types
+- **XML DOM**: the standard model for XML documents
+- **HTML DOM**: the standard model for HTML documents
  
 From the tree view above, we can refer to DOM elements as `document.head` or `document.h1`, and so on.
  
@@ -502,7 +518,7 @@ Although most web application penetration testing focuses on back end components
  
 ### 7.1 Sensitive Data Exposure
  
-[Sensitive Data Exposure](https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure) refers to sensitive data being available in clear text to the end user. It is usually found in the **source code** (page source) on the front end. This is the HTML source of the application — not to be confused with back end code, which is typically only accessible on the server.
+[Sensitive Data Exposure](https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure) refers to sensitive data being available in clear text to the end user. It is usually found in the **source code** (page source) on the front end. This is the HTML source of the application, not to be confused with back end code, which is typically only accessible on the server.
  
 To view any website's page source:
  
@@ -511,18 +527,14 @@ To view any website's page source:
  
 In the page source we can see the `HTML`, `JavaScript`, and external links.
  
-![Google page source](images/Pasted%20image%2020261127020514.png)
- 
-Sometimes we may find login **credentials**, **hashes**, or other sensitive data hidden in comments in the page source or in imported external JavaScript. Other sensitive information may include exposed links, directories, or user information — all of which can be leveraged to further our access within the web application or its supporting infrastructure (webserver, database server, etc.).
+Sometimes we may find login **credentials**, **hashes**, or other sensitive data hidden in comments in the page source or in imported external JavaScript. Other sensitive information may include exposed links, directories, or user information, all of which can be leveraged to further our access within the web application or its supporting infrastructure (webserver, database server, etc.).
  
 > [!IMPORTANT]
 > One of the first things to do when assessing a web application is to review its page source for "low-hanging fruit", such as exposed credentials or hidden links.
  
 #### Example
  
-At first glance, this login form looks ordinary:
- 
-![Login form](images/Pasted%20image%2020261127020544.png)
+At first glance, this login form looks ordinary.
  
 Looking at the page source:
  
@@ -569,8 +581,8 @@ Another major aspect of front end security is **validating and sanitizing user i
  
 When a user fully controls how their input is displayed, they can submit HTML code that the browser renders as part of the page. Impacts include:
  
-- **Credential phishing** — injecting malicious HTML, like an external login form, to trick users into sending their credentials to a malicious server.
-- **Web page defacing** — injecting HTML to change the page's appearance, insert malicious ads, or completely change the page, potentially causing severe reputational damage to the company.
+- **Credential phishing**: injecting malicious HTML, like an external login form, to trick users into sending their credentials to a malicious server.
+- **Web page defacing**: injecting HTML to change the page's appearance, insert malicious ads, or completely change the page, potentially causing severe reputational damage to the company.
  
 #### Example
  
@@ -667,4 +679,539 @@ These mistakes lead to the [OWASP Top 10](https://owasp.org/www-project-top-ten/
 | 10 | Server-Side Request Forgery (SSRF) |
  
 It is important to become familiar with these flaws, as they form the basis of many issues in web and even non-web security. As pentesters, we must be able to competently **identify**, **exploit**, and **explain** these vulnerabilities to our clients.
+ 
+---
+ 
+## 9. Repeating Requests
+ 
+In the previous sections, we bypassed the input validation to send a non-numeric input and reach command injection on the remote server. To repeat the same process with a different command, we would have to intercept the request again, provide a different payload, forward it again, and finally check the browser for the result.
+ 
+Doing this for every command would take forever when enumerating a system, as each command requires 5–6 steps. For repetitive tasks like this, we can use **request repeating** to make the process significantly easier.
+ 
+Request repeating lets us resend any web request that has already gone through the web proxy. We can make quick changes to the request before sending it, then get the response inside our tools, without intercepting and modifying each request.
+ 
+### 9.1 Proxy History
+ 
+To start, we can view the HTTP request history in Burp at (`Proxy>HTTP History`).
+ 
+In ZAP HUD, it is in the bottom **History** pane, or in ZAP's main UI at the bottom **History** tab.
+ 
+Both tools provide filtering and sorting options for the request history, which helps when dealing with a huge number of requests and looking for a specific one. Try the filters in both tools.
+ 
+> [!NOTE]
+> Both tools also keep a **WebSockets history**, which shows all connections the web application initiates even after it has loaded, such as asynchronous updates and data fetching. WebSockets can be useful in advanced web penetration testing and are out of the scope of this module.
+ 
+Clicking any request in the history of either tool shows its details.
+ 
+> [!TIP]
+> ZAP only shows the final/modified request that was sent, while Burp lets us examine both the original and the modified request. If a request was edited, the pane header reads `Original Request`; click it and select `Edited Request` to see the final request that was sent.
+ 
+### 9.2 Repeating Requests in Burp and ZAP
+ 
+#### Burp
+ 
+Once we locate the request we want to repeat, we press `Ctrl + R` to send it to the **Repeater** tab, then either navigate to Repeater or press `Ctrl + Shift + R` to go there directly. In Repeater, we click **Send** to send the request.
+ 
+#### ZAP
+ 
+In ZAP, we right-click the request and select **Open/Resend with Request Editor**, which opens the request editor window, where the **Send** button resends the request.
+ 
+The **Method** drop-down menu lets us quickly switch the request to any other HTTP method.
+ 
+> [!TIP]
+> By default, ZAP's Request Editor shows the request and response in different tabs. Use the display buttons to change how they are organized; choose the options shown in the screenshot to match the layout above.
+ 
+---
+ 
+## 10. Encoding/Decoding
+ 
+As we modify and send custom HTTP requests, we may need to perform various types of encoding and decoding to interact with the web server properly. Both tools have built-in encoders that help us quickly encode and decode text.
+ 
+### 10.1 URL Encoding
+ 
+Our request data must be URL-encoded and our request headers correctly set; otherwise, the server may respond with an error. This is why encoding and decoding become essential as we modify and repeat web requests.
+ 
+Key characters we need to encode:
+ 
+| Character | Why it must be encoded |
+| :---: | :--- |
+| `space` | May indicate the end of the request data |
+| `&` | Otherwise interpreted as a parameter delimiter |
+| `#` | Otherwise interpreted as a fragment identifier |
+ 
+- **Burp:** in Repeater, select the text, right-click, and choose (`Convert Selection>URL>URL-encode key characters`), or select the text and press `Ctrl + U`. Burp can also URL-encode as we type if we enable that option in the right-click menu.
+- **ZAP:** automatically URL-encodes all request data in the background before sending it, even though we may not see it explicitly.
+ 
+There are other types of URL encoding, such as **Full URL-Encoding** or **Unicode URL encoding**, which can be helpful for requests with many special characters.
+ 
+### 10.2 Decoding
+ 
+While URL encoding is key to HTTP requests, it is not the only type of encoding we will encounter. It is very common for web applications to encode their data, so we should be able to quickly decode it to examine its original content. Common formats include:
+ 
+- HTML
+- Unicode
+- Base64
+- ASCII hex
+ 
+- **Burp:** use the **Decoder** tab to paste encoded text and decode it (e.g., `Decode as > Base64`). Newer versions also include **Burp Inspector**, which shows decoded values directly in Proxy and Repeater when we select text.
+- **ZAP:** use the **Encode/Decode/Hash** tool (`Ctrl + E`), which automatically shows the decoded value in several formats.
+ 
+#### Example
+ 
+A cookie encoded in Base64:
+ 
+```text
+eyJ1c2VybmFtZSI6Imd1ZXN0IiwgImlzX2FkbWluIjpmYWxzZX0=
+```
+ 
+Decodes to:
+ 
+```json
+{"username":"guest", "is_admin":false}
+```
+ 
+> [!TIP]
+> Burp Decoder can decode several layers in sequence: decode once, then decode the output again in the new pane until we reach the original value.
+ 
+### 10.3 Encoding
+ 
+Once we decode a value, we can modify it and encode it again in the same format, then use it in our request. Using the example above, changing the user to `admin` and setting `is_admin` to `true`:
+ 
+```json
+{"username":"admin", "is_admin":true}
+```
+ 
+Base64-encoded:
+ 
+```text
+eyJ1c2VybmFtZSI6ImFkbWluIiwgImlzX2FkbWluIjp0cnVlfQ==
+```
+ 
+We can then replace the original cookie value in Repeater/Request Editor with the new one and resend the request, testing whether the application trusts client-side data.
+ 
+---
+ 
+## 11. Burp Intruder
+ 
+Besides the web proxy itself, Burp and ZAP provide features that are essential for web application penetration testing. Two of the most important are **web fuzzers** and **web scanners**. The built-in web fuzzers work as fuzzing, enumeration, and brute-forcing tools, and can replace many CLI-based fuzzers such as `ffuf`, `dirbuster`, `gobuster`, and `wfuzz`.
+ 
+Burp's web fuzzer is **Burp Intruder**, which can fuzz pages, directories, subdomains, parameter values, and much more. Although it is far more advanced than most CLI-based fuzzers, the free **Community** version is throttled to **1 request per second**, which is extremely slow compared to CLI tools that can usually reach around 10k requests per second. This is why the free version is only useful for short queries. The **Pro** version has unlimited speed, rivaling common fuzzing tools, which together with Intruder's features makes it one of the best web fuzzing and brute-forcing tools.
+ 
+### 11.1 Target
+ 
+Start Burp and its pre-configured browser, then visit the target web application. Locate the request in the proxy history, right-click it, and select **Send to Intruder**, or press `Ctrl + I`.
+ 
+Go to Intruder by clicking its tab or pressing `Ctrl + Shift + I`.
+ 
+The **Target** text box shows the details of the target we will fuzz, populated from the request we sent to Intruder.
+ 
+### 11.2 Positions
+ 
+**Positions** is where we place the payload position pointer: the point where words from our wordlist are inserted and iterated over. We will fuzz web directories, similar to `ffuf` or `gobuster`.
+ 
+To check whether a directory exists, we fuzz `GET /DIRECTORY/`: existing pages return `200 OK`, otherwise we get `404 NOT FOUND`. So we select `DIRECTORY` as the payload position, either by wrapping it with `§` or by selecting the word and clicking **Add §**.
+ 
+> [!NOTE]
+> Leave the two extra empty lines at the end of the request; otherwise, the server may return an error response.
+ 
+### 11.3 Payloads
+ 
+In the **Payloads** section, we choose and customize our payloads/wordlists. Each line of the wordlist is placed and tested one by one at the payload position chosen earlier. There are four main things to configure:
+ 
+- Payload Position & Payload Type
+- Payload Configuration
+- Payload Processing
+- Payload Encoding
+ 
+#### Payload Position & Payload Type
+ 
+The payload set identifies the payload number, depending on the attack type and the number of payload positions.
+ 
+Here we have only one payload position, since we chose the **Sniper** attack type with one position. With **Cluster Bomb** and several positions, we would get more payload sets, each with its own options. We select `1 - DIRECTORY`.
+ 
+Next, we select the **Payload Type**. Examples:
+ 
+| Payload Type | Description |
+| :--- | :--- |
+| `Simple List` | The most basic type. We provide a wordlist, and Intruder iterates over each line. |
+| `Runtime file` | Like `Simple List`, but loads line by line as the attack runs, avoiding excessive memory usage. |
+| `Character Substitution` | We specify characters and their replacements, and Intruder tries all possible permutations. |
+ 
+Many other payload types exist, several of which can build custom wordlists for each attack. See [Burp Intruder payload types](https://portswigger.net/burp/documentation/desktop/tools/intruder/configure-attack/payload-types). Here we use a basic `Simple List`.
+ 
+#### Payload Configuration
+ 
+The **Payload Configuration** differs for each payload type. For a `Simple List`, we create or load a wordlist: click **Add** to build it item by item, or, more commonly, click **Load** and select a file.
+ 
+We select `/opt/useful/seclists/Discovery/Web-Content/common.txt`, and Intruder loads all of its lines into the table.
+ 
+Additional wordlists or manually added items are appended to the same list, which lets us combine wordlists or build custom ones. Burp Pro also offers built-in wordlists via the **Add from list** option.
+ 
+> [!TIP]
+> For very large wordlists, use `Runtime file` instead of `Simple List`, so Intruder does not load the entire wordlist in advance, which can exhaust memory.
+ 
+#### Payload Processing
+ 
+**Payload Processing** applies rules to the loaded wordlist, such as appending an extension to each item or filtering items by specific criteria.
+ 
+Let's add a rule that skips any line starting with `.`: click **Add**, select **Skip if matches regex**, and provide the pattern `^\..*$`.
+ 
+The rule is added and enabled.
+ 
+#### Payload Encoding
+ 
+The last option, **Payload Encoding**, enables or disables payload URL-encoding. We leave it enabled.
+ 
+### 11.4 Settings
+ 
+The **Settings** tab lets us customize attack options. For example, we can set **Number of retries on network failure** and **Pause before retry** to `0`.
+ 
+**Grep - Match** flags requests based on their responses. Since we only care about `200 OK` responses, we enable it, click **Clear** to empty the list, type `200 OK`, and click **Add**. We also disable **Exclude HTTP Headers**, since what we are looking for is in the HTTP header.
+ 
+**Grep - Extract** is useful when responses are long and we only care about a specific part of them. We are only looking for `200 OK`, regardless of content, so we do not use it here.
+ 
+More options are described in the [Burp Intruder documentation](https://portswigger.net/burp/documentation/desktop/tools/intruder/getting-started).
+ 
+> [!NOTE]
+> The **Resource Pool** tab in the right-side vertical bar sets how many network resources Intruder will use, which can help with very large attacks. We leave it at its defaults.
+ 
+### 11.5 Attack
+ 
+With everything set up, click **Start Attack** and wait for it to finish. In the free **Community** version, attacks are very slow and take a long time with longer wordlists.
+ 
+First, notice that all lines starting with `.` were skipped.
+ 
+The `200 OK` column shows requests that matched our grep value; clicking it sorts matches to the top. We can also sort by `Status` or `Length`. Once the attack finishes, we get one hit: `/admin/`.
+ 
+We can then manually visit `http://SERVER_IP:PORT/admin/` to confirm it exists.
+ 
+Intruder can be used for any type of web fuzzing and brute-forcing, including password brute-forcing and fuzzing PHP parameters. It can even perform **password spraying** against applications that use Active Directory (AD) authentication, such as Outlook Web Access (OWA), SSL VPN portals, Remote Desktop Services (RDS), Citrix, and custom web applications. However, as the free version is heavily throttled, the next section covers ZAP's fuzzer, which has no paid tier.
+ 
+---
+ 
+## 12. ZAP Fuzzer
+ 
+ZAP's fuzzer is called **ZAP Fuzzer**. It is powerful for fuzzing web endpoints, although it lacks some features of Burp Intruder. However, ZAP Fuzzer does **not throttle** fuzzing speed, which makes it much more useful than Burp's free Intruder.
+ 
+In this section, we replicate the Burp Intruder attack with ZAP Fuzzer for an "apples to apples" comparison.
+ 
+### 12.1 Fuzz
+ 
+Visit the target URL to capture a sample request. Since we are fuzzing directories, visit `http://SERVER_IP:PORT/test/` so we can later place the fuzzing location on `test`. Locate the request in the proxy history, right-click it, and select (`Attack>Fuzz`) to open the **Fuzzer** window.
+ 
+The main options to configure are:
+ 
+- Fuzz Location
+- Payloads
+- Processors
+- Options
+ 
+Selecting the fuzz location (`test`) and adding it places a **green** marker on it and opens the **Payloads** window.
+ 
+### 12.2 Payloads
+ 
+ZAP Fuzzer payloads are similar in concept to Intruder's, though less advanced. Clicking **Add** lets us choose from 8 payload types, including:
+ 
+| Payload Type | Description |
+| :--- | :--- |
+| `File` | Select a payload wordlist from a file. |
+| `File Fuzzers` | Select wordlists from built-in wordlist databases. |
+| `Numberzz` | Generate sequences of numbers with custom increments. |
+ 
+A big advantage of ZAP Fuzzer is its **built-in wordlists**, so we do not have to provide our own. More databases can be installed from the **ZAP Marketplace**. We select `File Fuzzers` as the **Type**, then the first wordlist from `dirbuster`.
+ 
+Clicking **Add** adds the wordlist, which we can inspect with **Modify**.
+ 
+### 12.3 Processors
+ 
+We may also want to process each word in the payload wordlist. Available processors include:
+ 
+- Base64 Decode/Encode
+- MD5 Hash
+- Postfix String
+- Prefix String
+- SHA-1/256/512 Hash
+- URL Decode/Encode
+- Script
+ 
+There is a variety of encoders and hashing algorithms. `Prefix String` and `Postfix String` add a custom string before or after the payload, and `Script` runs a custom script on every payload before it is used in the attack.
+ 
+We select the **URL Encode** processor so the payload is properly encoded and avoids server errors if it contains special characters. **Generate Preview** shows how the final payload will look in the request.
+ 
+Click **Add** to add the processor, then **OK** in the processors and payloads windows to close them.
+ 
+### 12.4 Options
+ 
+As with Intruder, we can set a few fuzzer options. For example, setting **Concurrent Scanning Threads per Scan** to `20` makes the scan run very quickly.
+ 
+The number of threads may be limited by how much processing power we want to use or how many connections the server allows.
+ 
+We can also choose the order in which payloads are run:
+ 
+| Strategy | Behavior |
+| :--- | :--- |
+| `Depth first` | Tries all words from the wordlist on one payload position before moving to the next (e.g., all passwords for one user before the next user). |
+| `Breadth first` | Runs each word on all payload positions before moving to the next word (e.g., one password for all users before the next password). |
+ 
+### 12.5 Start
+ 
+With everything configured, click **Start Fuzzer**. We can sort the results by the **Response** code, since we only care about `200` responses.
+ 
+We got one `200` hit with the `skills` payload, meaning the `/skills/` directory exists and is accessible. Clicking the request shows its details.
+ 
+Other fields may indicate a hit depending on the attack scenario:
+ 
+- **Size Resp. Body**: a different size may indicate a different page.
+- **RTT**: useful for attacks like **time-based SQL injection**, detected by a delay in the server response.
+ 
+---
+ 
+## 13. Burp Scanner
+ 
+An essential feature of web proxy tools is their web scanners. Burp Suite includes **Burp Scanner**, a powerful scanner for various types of web vulnerabilities. It uses a **Crawler** to build the website structure and a **Scanner** for passive and active scanning.
+ 
+> [!IMPORTANT]
+> Burp Scanner is a **Pro-only** feature and is not available in the free Community version. Given its wide scope and advanced features, it is an enterprise-level tool, so it is expected to be paid.
+ 
+### 13.1 Target Scope
+ 
+There are three ways to start a scan in Burp:
+ 
+1. Start a scan on a specific request from Proxy History
+2. Start a new scan on a set of targets
+3. Start a scan on items in scope
+ 
+To scan a specific request from Proxy History, right-click it and select **Scan** to configure the scan before running it, or **Passive/Active Scan** to start it quickly with default settings.
+ 
+We can also click **New Scan** on the **Dashboard** tab to configure a scan on a set of custom targets. Instead of building one from scratch, we can use the **Target Scope** to define what is included/excluded. The Target Scope works with all Burp features, and Burp can be limited to in-scope items to save resources by ignoring out-of-scope URLs.
+ 
+(`Target>Site map`) lists all directories and files Burp has detected in requests that went through its proxy.
+ 
+To add an item to the scope, right-click it and select **Add to scope**.
+ 
+> [!NOTE]
+> When adding the first item to the scope, Burp offers to restrict its features to in-scope items only and ignore anything out of scope.
+ 
+We may also need to exclude items whose scanning could be dangerous or end our session, like a **logout** function. Right-click an in-scope item and select **Remove from scope**. (`Target>Scope`) shows the scope details, where we can add/remove items and use **advanced scope control** to include/exclude regex patterns.
+ 
+### 13.2 Crawler
+ 
+With the scope ready, go to **Dashboard** and click **New Scan**; the scan is automatically populated with in-scope items.
+ 
+Burp offers two options: **Crawl and Audit** and **Crawl**. A web crawler navigates a website by following links in its pages, accessing forms, and examining the requests it makes, building a comprehensive map of the site. At the end, Burp shows a map of the target with all publicly accessible data in one place. **Crawl and Audit** runs the scanner after the crawler.
+ 
+> [!NOTE]
+> A crawl only follows and maps links found on the specified page and pages linked from it. It does **not** fuzz for unreferenced pages like `dirbuster` or `ffuf`. That can be done with Burp Intruder or Content Discovery, and the results added to the scope if needed.
+ 
+Select **Crawl**, then open the **Scan configuration** tab. **New** builds a custom configuration (crawl speed or limit, whether Burp attempts to log in to forms, etc.). For simplicity, click **Select from library** to choose a preset (or a previously saved custom configuration).
+ 
+Select **Crawl strategy - fastest** and continue to the **Application login** tab. Here we can add credentials for Burp to try on login forms, or record a manual login in the pre-configured browser so Burp knows how to get a session. Scanning as an authenticated user covers parts of the application Burp could not otherwise reach. Since we have no credentials, we leave it empty.
+ 
+Click **OK** to start the crawl. Progress appears in **Dashboard** under **Tasks**.
+ 
+**View details** shows more about the running scan, and the gear icon allows further configuration. When it shows **Crawl Finished**, go back to (`Target>Site map`) to see the updated map.
+ 
+### 13.3 Passive Scanner
+ 
+With the site map built, we can scan the target for vulnerabilities. Choosing **Crawl and Audit** in the **New Scan** dialog runs two scans: a **Passive Vulnerability Scan** and an **Active Vulnerability Scan**.
+ 
+A passive scan does **not send new requests**. It analyzes the source of pages already visited in the target/scope and tries to identify **potential** vulnerabilities, such as missing HTML tags or potential DOM-based XSS. Without sending requests to verify them, it can only suggest potential issues, but Burp assigns a **Confidence** level to each, which helps prioritize them.
+ 
+To run a passive scan only, select the target in (`Target>Site map`) or a request in Proxy History, right-click, and choose **Do passive scan** or **Passively scan this target**. The task appears in **Dashboard**; when it finishes, click **View Details** and open the **Issue activity** tab.
+ 
+All identified issues are also listed in the **Issue activity** pane on the **Dashboard**, with their severity and confidence. We usually look for **High** severity with **Certain** confidence. For very sensitive web applications, include all severity and confidence levels, focusing on **High** severity with **Certain/Firm** confidence.
+ 
+### 13.4 Active Scanner
+ 
+The most powerful part of Burp Scanner is the **Active Vulnerability Scanner**, which runs a more comprehensive scan:
+ 
+1. Runs a crawl and a web fuzzer (like `dirbuster`/`ffuf`) to identify all possible pages
+2. Runs a passive scan on all identified pages
+3. Checks each vulnerability from the passive scan and sends requests to verify it
+4. Performs JavaScript analysis to identify further potential vulnerabilities
+5. Fuzzes identified insertion points and parameters for common vulnerabilities like XSS, command injection, SQL injection, and others
+ 
+The Burp active scanner is considered one of the best in its field and is frequently updated by the Burp research team to cover newly identified web vulnerabilities.
+ 
+Start an active scan with **Do active scan** from the right-click menu on a request in Proxy History, or use **New Scan** in **Dashboard** to configure it. This time we select **Crawl and Audit**, which performs everything above.
+ 
+We can set both the crawl and the **Audit** configurations. Audit configurations select which vulnerability types to scan for (default: all), where the scanner inserts its payloads, and more. With **Select from library**, since we are interested in **High** vulnerabilities that may give us control of the back-end server, we choose **Audit checks - critical issues only**. Login details can also be added, as with the crawl.
+ 
+Click **OK** to start; the task appears in the **Tasks** pane on the **Dashboard**.
+ 
+The scan runs all the steps above, so it takes significantly longer than the earlier scans, depending on the configuration. While it runs, we can view its requests via **View details > Logger**, or in Burp's **Logger** tab, which shows all requests that went through or were made by Burp.
+ 
+When the scan is done, open **Issue activity** on the **Dashboard** and filter by **High** and **Certain**.
+ 
+Burp identified an **OS command injection** vulnerability with **High** severity and **Firm** confidence. Clicking it shows the advisory and the request/response, so we can judge whether it is exploitable and how it threatens the web server.
+ 
+### 13.5 Reporting
+ 
+Once all scans are complete, go to (`Target>Site map`), right-click the target, and select (`Issue>Report issues for this host`). Choose the export type and the information to include, then open the exported report in any browser.
+ 
+Burp's report is well organized and can be limited to selected issues by severity/confidence. It includes proof-of-concept details and remediation information. Such reports work as supplementary data for the detailed reports we prepare for clients or developers, or as a reference for later.
+ 
+> [!IMPORTANT]
+> Never just export a tool's report and hand it to a client as the final deliverable. Tool reports are useful as **appendix data** for clients who need raw scan data for remediation or to import into a tracking dashboard.
+ 
+---
+ 
+## 14. ZAP Scanner
+ 
+ZAP also includes a web scanner similar to Burp Scanner. **ZAP Scanner** builds site maps with **ZAP Spider** and performs passive and active scans for various types of vulnerabilities.
+ 
+### 14.1 Spider
+ 
+**ZAP Spider** is similar to Burp's Crawler. To start it, locate a request in the **History** tab and select (`Attack>Spider`) from the right-click menu. Alternatively, use the HUD in the pre-configured browser: on the target page, click the second button on the right pane (**Spider Start**), which prompts us to start the scan.
+ 
+> [!NOTE]
+> ZAP may say the current website is not in scope and offer to add it automatically before starting; answer **Yes**. The **Scope** is the set of URLs ZAP tests in a generic scan and can be customized to include multiple websites and URLs. Try adding multiple targets to see how the scan behaves.
+ 
+> [!NOTE]
+> In some browser versions, ZAP's HUD may not work as intended.
+ 
+After clicking **Start**, the spider crawls the website, finding and validating links, much like Burp's Crawler. Progress is shown on the HUD **Spider** button and in the main ZAP UI, which switches to the **Spider** tab with progress and sent requests. When it finishes, check the **Sites** tab in the main UI, or click the first button on the right pane (**Sites Tree**) for an expandable tree of all identified sites and subdirectories.
+ 
+> [!TIP]
+> ZAP also has the **Ajax Spider**, started from the third button on the right pane. Unlike the normal spider, it also identifies links requested through JavaScript AJAX calls, which may run after the page loads. Run it after the normal spider finishes for better coverage; it can find links the normal spider missed, though it takes a bit longer.
+ 
+### 14.2 Passive Scanner
+ 
+While ZAP Spider makes requests, ZAP automatically runs its **passive scanner** on each response, looking for issues in the source code, such as missing security headers or DOM-based XSS. This is why the alerts button may start filling up before we even run the active scanner. Alerts on the left pane are for the current page; the right pane shows overall alerts for the web application, including other pages.
+ 
+The **Alerts** tab in the main UI lists all identified issues. Clicking an alert shows its details and the pages where it was found.
+ 
+### 14.3 Active Scanner
+ 
+Once the site tree is populated, click the **Active Scan** button on the right pane to scan all identified pages. If no spider scan has been run, ZAP runs one automatically to build the site tree. Progress is shown as with the spider.
+ 
+The active scanner tries various attacks against all identified pages and HTTP parameters, which is why it takes longer. As it runs, the alerts button fills with more findings. The main ZAP UI shows more details about the running scan and the requests it sends.
+ 
+When it finishes, review the alerts to decide what to follow up on. All alerts should be reported and considered, but **High** alerts are the ones that usually lead to directly compromising the web application or back-end server. Clicking the **High Alerts** button shows them.
+ 
+Clicking the alert shows more details, including how to replicate and patch it.
+ 
+In the alert details, clicking the URL shows the request and response ZAP used to identify the vulnerability, and we can repeat the request through the ZAP HUD or the ZAP Request Editor.
+ 
+### 14.4 Reporting
+ 
+Finally, generate a report with all findings from ZAP's scans via (`Report>Generate HTML Report`) in the top bar, which prompts for a save location. Reports can also be exported as `XML` or `Markdown`. Open the report in any browser.
+ 
+The report presents all findings in an organized way and is useful as a log for the web applications we scan during a penetration test.
+ 
+---
+ 
+## 15. Web Reconnaissance
+ 
+Web reconnaissance is the foundation of a thorough security assessment. It involves systematically and meticulously collecting information about a target website or web application. Think of it as the preparatory phase before deeper analysis and potential exploitation. It is a critical part of the **Information Gathering** phase of the penetration testing process.
+ 
+The primary goals of web reconnaissance include:
+ 
+| Goal | Description |
+| :--- | :--- |
+| **Identifying Assets** | Uncovering all publicly accessible components of the target, such as web pages, subdomains, IP addresses, and technologies used. This gives a comprehensive overview of the target's online presence. |
+| **Discovering Hidden Information** | Locating sensitive information that may be inadvertently exposed, including backup files, configuration files, or internal documentation. These findings can reveal valuable insights and potential entry points. |
+| **Analysing the Attack Surface** | Examining the target's attack surface to identify potential vulnerabilities and weaknesses, assessing technologies, configurations, and possible entry points. |
+| **Gathering Intelligence** | Collecting information that can be leveraged for further exploitation or social engineering, such as key personnel, email addresses, or exploitable patterns of behaviour. |
+ 
+Attackers leverage this information to tailor their attacks, targeting specific weaknesses and bypassing security measures. Conversely, defenders use recon to proactively identify and patch vulnerabilities before malicious actors can leverage them.
+ 
+### 15.1 Types of Reconnaissance
+ 
+Web reconnaissance has two fundamental methodologies: **active** and **passive** reconnaissance. Each offers distinct advantages and challenges, and understanding their differences is crucial for adequate information gathering.
+ 
+### 15.2 Active Reconnaissance
+ 
+In active reconnaissance, the attacker **directly interacts** with the target system to gather information:
+ 
+| Technique | Description | Example | Tools | Risk of Detection |
+| :--- | :--- | :--- | :--- | :--- |
+| `Port Scanning` | Identifying open ports and services running on the target. | Using Nmap to scan a web server for open ports like 80 (HTTP) and 443 (HTTPS). | Nmap, Masscan, Unicornscan | **High**: direct interaction can trigger IDS and firewalls. |
+| `Vulnerability Scanning` | Probing the target for known vulnerabilities, such as outdated software or misconfigurations. | Running Nessus against a web application to check for SQL injection or XSS. | Nessus, OpenVAS, Nikto | **High**: scanners send exploit payloads that security solutions can detect. |
+| `Network Mapping` | Mapping the target's network topology, including connected devices and their relationships. | Using traceroute to see the path packets take to the target, revealing network hops and infrastructure. | Traceroute, Nmap | **Medium to High**: excessive or unusual traffic can raise suspicion. |
+| `Banner Grabbing` | Retrieving information from banners displayed by services on the target. | Connecting to port 80 and examining the HTTP banner to identify the web server software and version. | Netcat, curl | **Low**: minimal interaction, but can still be logged. |
+| `OS Fingerprinting` | Identifying the target's operating system. | Using Nmap's OS detection (`-O`) to determine whether the target runs Windows, Linux, or another OS. | Nmap, Xprobe2 | **Low**: usually passive, but some advanced techniques can be detected. |
+| `Service Enumeration` | Determining the specific versions of services running on open ports. | Using Nmap's version detection (`-sV`) to tell whether a server runs Apache 2.4.50 or Nginx 1.18.0. | Nmap | **Low**: can be logged but is less likely to trigger alerts. |
+| `Web Spidering` | Crawling the target website to identify pages, directories, and files. | Running Burp Suite Spider or OWASP ZAP Spider to map a website's structure and discover hidden resources. | Burp Suite Spider, OWASP ZAP Spider, Scrapy | **Low to Medium**: can be detected if the crawler does not mimic legitimate traffic. |
+ 
+Active reconnaissance gives a direct and often more comprehensive view of the target's infrastructure and security posture, but carries a **higher risk of detection**, as the interactions can trigger alerts or raise suspicion.
+ 
+### 15.3 Passive Reconnaissance
+ 
+Passive reconnaissance gathers information about the target **without directly interacting** with it, relying on publicly available information and resources:
+ 
+| Technique | Description | Example | Tools | Risk of Detection |
+| :--- | :--- | :--- | :--- | :--- |
+| `Search Engine Queries` | Using search engines to find information about the target, including websites, social media profiles, and news articles. | Searching Google for "`[Target Name] employees`" to find employee information or profiles. | Google, DuckDuckGo, Bing, specialised engines (e.g., Shodan) | **Very Low**: normal internet activity. |
+| `WHOIS Lookups` | Querying WHOIS databases for domain registration details. | Running a WHOIS lookup to find the registrant's name, contact information, and name servers. | `whois` CLI, online WHOIS services | **Very Low**: legitimate queries. |
+| `DNS` | Analysing DNS records to identify subdomains, mail servers, and other infrastructure. | Using `dig` to enumerate subdomains of a target domain. | dig, nslookup, host, dnsenum, fierce, dnsrecon | **Very Low**: DNS queries are essential to browsing. |
+| `Web Archive Analysis` | Examining historical snapshots of the target's website to identify changes, vulnerabilities, or hidden information. | Using the Wayback Machine to view past versions of the target website. | Wayback Machine | **Very Low**: normal activity. |
+| `Social Media Analysis` | Gathering information from platforms like LinkedIn, Twitter, or Facebook. | Searching LinkedIn for employees to learn their roles and identify social engineering targets. | LinkedIn, Twitter, Facebook, OSINT tools | **Very Low**: public profiles are not intrusive. |
+| `Code Repositories` | Analysing public code repositories for exposed credentials or vulnerabilities. | Searching GitHub for code related to the target that may contain sensitive information. | GitHub, GitLab | **Very Low**: repositories are meant for public access. |
+ 
+Passive reconnaissance is generally **stealthier** and less likely to trigger alarms than active reconnaissance. However, it may yield less comprehensive information, since it relies on what is already publicly accessible.
+ 
+The next sections cover the essential tools and techniques of web reconnaissance, starting with **WHOIS**. Understanding WHOIS gives access to vital information about domain registration, ownership, and the target's digital infrastructure, laying the groundwork for the more advanced recon methods that follow.
+ 
+---
+ 
+## 16. WHOIS
+ 
+WHOIS is a widely used query and response protocol designed to access databases that store information about registered internet resources. Primarily associated with domain names, WHOIS can also provide details about IP address blocks and autonomous systems. Think of it as a giant phonebook for the internet, letting you look up who owns or is responsible for various online assets.
+ 
+```shell
+lolbindbg@htb[/htb]$ whois inlanefreight.com
+ 
+[...]
+Domain Name: inlanefreight.com
+Registry Domain ID: 2420436757_DOMAIN_COM-VRSN
+Registrar WHOIS Server: whois.registrar.amazon
+Registrar URL: https://registrar.amazon.com
+Updated Date: 2023-07-03T01:11:15Z
+Creation Date: 2019-08-05T22:43:09Z
+```
+ 
+Each WHOIS record typically contains:
+ 
+| Field | Description |
+| :--- | :--- |
+| **Domain Name** | The domain name itself (e.g., `example.com`). |
+| **Registrar** | The company where the domain was registered (e.g., GoDaddy, Namecheap). |
+| **Registrant Contact** | The person or organization that registered the domain. |
+| **Administrative Contact** | The person responsible for managing the domain. |
+| **Technical Contact** | The person handling technical issues related to the domain. |
+| **Creation and Expiration Dates** | When the domain was registered and when it is set to expire. |
+| **Name Servers** | Servers that translate the domain name into an IP address. |
+ 
+### 16.1 History of WHOIS
+ 
+The history of WHOIS is intrinsically linked to the vision and dedication of **Elizabeth Feinler**, a computer scientist who played a pivotal role in shaping the early internet.
+ 
+In the 1970s, Feinler and her team at the **Stanford Research Institute's Network Information Center (NIC)** recognised the need for a system to track and manage the growing number of network resources on the **ARPANET**, the precursor to the modern internet. Their solution was the **WHOIS directory**, a rudimentary yet groundbreaking database that stored information about network users, hostnames, and domain names.
+ 
+### 16.2 Why WHOIS Matters for Web Recon
+ 
+WHOIS data is a treasure trove of information for penetration testers during reconnaissance. It offers valuable insights into the target organization's digital footprint and potential vulnerabilities:
+ 
+- **Identifying Key Personnel**: WHOIS records often reveal the names, email addresses, and phone numbers of individuals responsible for managing the domain. This can be leveraged for social engineering or to identify targets for phishing campaigns.
+- **Discovering Network Infrastructure**: Technical details like name servers and IP addresses provide clues about the target's network infrastructure, helping identify potential entry points or misconfigurations.
+- **Historical Data Analysis**: Historical WHOIS records, available through services like [WhoisFreaks](https://whoisfreaks.com/), can reveal changes in ownership, contact information, or technical details over time, useful for tracking the evolution of the target's digital presence.
+ 
+### 16.3 Scenarios
+ 
+The following scenarios illustrate the value of WHOIS data.
+ 
+#### Scenario 1: Phishing Investigation
+ 
+An email security gateway flags a suspicious email sent to multiple employees. It claims to be from the company's bank and urges recipients to click a link to update their account information. A security analyst investigates, starting with a WHOIS lookup on the domain linked in the email.
+ 
+The WHOIS record reveals:
+ 
+- **Registration Date:** the domain was registered just a few days ago.
+- **Registrant:** the registrant's information is hidden behind a privacy service.
+- **Name Servers:** associated with a known **bulletproof hosting** provider often used for malicious activities.
+ 
+This combination raises significant red flags. The recent registration, hidden registrant information, and suspicious hosting strongly suggest a phishing campaign. The analyst promptly alerts the company's IT department to block the domain and warns employees about the scam.
+ 
+Further investigation into the hosting provider and associated IP addresses may uncover additional phishing domains or infrastructure used by the threat actor.
  
